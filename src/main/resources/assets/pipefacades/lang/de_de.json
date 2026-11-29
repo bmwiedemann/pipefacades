@@ -1,0 +1,7 @@
+{
+  "itemGroup.pipefacades": "Rohrfassaden",
+  "item.pipefacades.facade": "Fassade",
+  "item.pipefacades.facade.of": "Fassade: %s",
+  "item.pipefacades.facade.tooltip.use": "Rechtsklick auf eine Seite eines Rohrs verkleidet sie.",
+  "item.pipefacades.facade.tooltip.remove": "Ein Schlag auf die Fassade nimmt sie wieder ab."
+}

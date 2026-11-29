@@ -1,0 +1,142 @@
+plugins {
+    id 'eclipse'
+    id 'idea'
+    id 'net.minecraftforge.gradle' version '[6.0,6.2)'
+    id 'org.spongepowered.mixin' version '0.7.+'
+}
+
+version = mod_version
+group = mod_group_id
+
+base { archivesName = mod_id }
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+// -Pconnector adds Sinytra Connector + Forgified Fabric API to the dev runs, so that Fabric pipe mods
+// (Simple Copper Pipes) dropped into run/mods are loaded next to the Forge ones.
+def withConnector = project.hasProperty('connector')
+
+minecraft {
+    mappings channel: mapping_channel, version: mapping_version
+    copyIdeResources = true
+    runs {
+        configureEach {
+            workingDirectory project.file('run')
+            property 'forge.logging.console.level', 'info'
+            property 'mixin.env.remapRefMap', 'true'
+            property 'mixin.env.refMapRemappingFile', "${buildDir}/createSrgToMcp/output.srg"
+            // With Connector the mod is loaded from run/mods instead, see devJar below.
+            if (!withConnector) mods { "${mod_id}" { source sourceSets.main } }
+        }
+        client {
+            if (project.findProperty('quickplay')) args '--quickPlaySingleplayer', project.findProperty('quickplay')
+            // -Pshowcase: build a demo scene, take screenshots into run/screenshots and quit (see src/test/.../Showcase.java)
+            if (project.hasProperty('showcase')) {
+                property 'pipefacades.showcase', 'true'
+                if (!withConnector) mods { "${mod_id}" { source sourceSets.test } }
+            }
+        }
+        server { args '--nogui' }
+        gameTestServer {
+            property 'forge.enabledGameTestNamespaces', mod_id
+            // the game tests live in src/test and are only part of the mod in this run
+            if (!withConnector) mods { "${mod_id}" { source sourceSets.test } }
+        }
+    }
+}
+
+mixin {
+    add sourceSets.main, "${mod_id}.refmap.json"
+    // The dedicated server rejects the unknown --mixin.config argument once Connector has replaced the Mixin service.
+    if (!withConnector) config "${mod_id}.mixins.json"
+}
+
+repositories {
+    flatDir { dirs 'libs' }
+    if (withConnector) {
+        maven { name = 'Sinytra'; url = 'https://maven.su5ed.dev/releases' }
+    }
+}
+
+dependencies {
+    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+
+    // Pipe mods to test against. They are never compiled against: support is tag/registry driven.
+    fileTree('libs').matching { include '*.jar' }.each { f ->
+        def m = (f.name =~ /^(.+)-([0-9][^-]*)\.jar$/)
+        if (m.matches()) runtimeOnly fg.deobf("blank:${m.group(1)}:${m.group(2)}")
+    }
+
+    if (withConnector) {
+        minecraftLibrary fg.deobf("org.sinytra:Connector:${connector_version}")
+        runtimeOnly fg.deobf("dev.su5ed.sinytra.fabric-api:fabric-api:${forgified_fabric_api_version}")
+    }
+}
+
+if (withConnector) {
+    // Connector needs the clean (SRG) Minecraft jar to remap Fabric mods in dev.
+    afterEvaluate {
+        def cleanArtifactJar = Objects.requireNonNull(
+                net.minecraftforge.gradle.common.util.MavenArtifactDownloader.generate(project, "net.minecraft:joined:${project.MCP_VERSION}:srg", true),
+                'Cannot find clean minecraft artifact')
+        minecraft.runs.configureEach {
+            property 'connector.clean.path', cleanArtifactJar
+        }
+    }
+}
+
+tasks.named('processResources', ProcessResources).configure {
+    var replaceProperties = [
+            minecraft_version: minecraft_version, minecraft_version_range: minecraft_version_range,
+            forge_version: forge_version, forge_version_range: forge_version_range,
+            loader_version_range: loader_version_range,
+            mod_id: mod_id, mod_name: mod_name, mod_license: mod_license, mod_version: mod_version,
+            mod_authors: mod_authors, mod_description: mod_description,
+    ]
+    inputs.properties replaceProperties
+    filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) {
+        expand replaceProperties + [project: project]
+    }
+}
+
+tasks.named('jar', Jar).configure {
+    manifest {
+        attributes(["Specification-Title": mod_id, "Specification-Vendor": mod_authors, "Specification-Version": "1",
+                    "Implementation-Title": project.name, "Implementation-Version": project.jar.archiveVersion,
+                    "Implementation-Vendor": mod_authors,
+                    "MixinConfigs": "${mod_id}.mixins.json"])
+    }
+    finalizedBy 'reobfJar'
+}
+
+if (withConnector) {
+    // Connector swaps the Mixin service for Fabric's, which ignores the --mixin.config argument MixinGradle adds to the runs.
+    // It does read the MixinConfigs entry of a jar manifest, so the Connector runs load the mod as a jar: not reobfuscated,
+    // because the development game uses the official names, and with the game tests in it.
+    tasks.register('devJar', Jar) {
+        archiveClassifier = 'dev'
+        destinationDirectory = file('run/mods')
+        from sourceSets.main.output
+        from sourceSets.test.output
+        exclude "${mod_id}.refmap.json"
+        manifest { attributes(["MixinConfigs": "${mod_id}.mixins.json"]) }
+    }
+    tasks.matching { it.name.startsWith('prepareRun') }.configureEach { dependsOn 'devJar' }
+}
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+// The Mixin annotation processor writes the refmap for the classes of one compiler run. An incremental run that happens
+// not to touch a mixin would leave the jar without its refmap, and the mod would crash outside the development environment.
+tasks.named('compileJava', JavaCompile).configure { options.incremental = false }
+
+tasks.named('jar', Jar).configure {
+    doLast {
+        def jarFile = archiveFile.get().asFile
+        def refmap = zipTree(jarFile).matching { include "${mod_id}.refmap.json" }.files
+        if (refmap.isEmpty() || !refmap.first().text.contains('BlockStateBaseMixin')) {
+            throw new GradleException("${jarFile.name} has no usable ${mod_id}.refmap.json; run a clean build")
+        }
+    }
+}

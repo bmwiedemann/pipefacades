@@ -1,0 +1,271 @@
+package com.pipefacades.test;
+
+import com.pipefacades.PipeFacades;
+import com.pipefacades.api.PipeFacadesApi;
+import com.pipefacades.item.FacadeItem;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Container;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.ModList;
+import net.minecraftforge.fml.common.Mod;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Development aid, off unless the game is started with {@code -Dpipefacades.showcase=true} (Gradle: {@code -Pshowcase}).
+ * Creates a flat world, builds one of everything, takes screenshots into {@code run/screenshots} and quits.
+ */
+public final class Showcase {
+    static final boolean ENABLED = Boolean.getBoolean("pipefacades.showcase");
+    private static final Logger LOGGER = LoggerFactory.getLogger("PipeFacadesShowcase");
+    private static final String WORLD = "pipefacades_showcase";
+    private static final String SCP = "simple_copper_pipes";
+    private static final int Y = -60;
+    private static final int COPPER_Z = 8;
+    private static final int FACADE_Z = 4;
+    private static final int TUBE_Z = 0;
+    private static final BlockPos FILTER = new BlockPos(4, Y, COPPER_Z);
+
+    private Showcase() {
+    }
+
+    @Mod.EventBusSubscriber(modid = PipeFacades.MODID)
+    public static final class Server {
+        private Server() {
+        }
+
+        @SubscribeEvent
+        public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
+            if (!ENABLED || !(event.getEntity() instanceof ServerPlayer player)) return;
+            ServerLevel level = player.serverLevel();
+            level.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, level.getServer());
+            level.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, level.getServer());
+            level.setDayTime(6000);
+            build(level);
+            player.getInventory().setItem(0, FacadeItem.of(Blocks.STONE_BRICKS, 16));
+            player.getInventory().setItem(1, FacadeItem.of(Blocks.OAK_PLANKS, 16));
+            player.getInventory().setItem(2, FacadeItem.of(Blocks.GLASS, 16));
+            player.getInventory().setItem(3, FacadeItem.of(Blocks.GRASS_BLOCK, 16));
+            player.getInventory().setItem(4, FacadeItem.of(Blocks.OAK_LOG, 16));
+            player.getInventory().selected = 8;
+            LOGGER.info("Showcase scene built");
+        }
+
+        private static void build(ServerLevel level) {
+            List<BlockPos> placed = new ArrayList<>();
+            if (ModList.get().isLoaded(SCP)) {
+                // a line with two joined fittings and a filter that branches off
+                barrel(level, new BlockPos(0, Y, COPPER_Z), new ItemStack(Items.DIAMOND, 64), new ItemStack(Items.COBBLESTONE, 64));
+                set(level, placed, new BlockPos(1, Y, COPPER_Z), pipe("copper_pipe", Direction.EAST));
+                set(level, placed, new BlockPos(2, Y, COPPER_Z), block(SCP + ":copper_fitting").defaultBlockState());
+                set(level, placed, new BlockPos(3, Y, COPPER_Z), block(SCP + ":exposed_copper_fitting").defaultBlockState());
+                set(level, placed, FILTER, block(SCP + ":copper_filter").defaultBlockState());
+                set(level, placed, new BlockPos(5, Y, COPPER_Z), pipe("copper_pipe", Direction.EAST));
+                barrel(level, new BlockPos(6, Y, COPPER_Z));
+                set(level, placed, new BlockPos(4, Y, COPPER_Z - 1), pipe("copper_pipe", Direction.NORTH));
+                barrel(level, new BlockPos(4, Y, COPPER_Z - 2));
+                // the other kinds of filter, on their own
+                set(level, placed, new BlockPos(0, Y + 2, COPPER_Z), block(SCP + ":exposed_copper_filter").defaultBlockState());
+                set(level, placed, new BlockPos(2, Y + 2, COPPER_Z), block(SCP + ":weathered_copper_filter").defaultBlockState());
+                set(level, placed, new BlockPos(3, Y + 2, COPPER_Z), block(SCP + ":oxidized_copper_filter").defaultBlockState());
+
+                // copper pipes behind facades
+                barrel(level, new BlockPos(0, Y, FACADE_Z), new ItemStack(Items.DIAMOND, 64));
+                for (int x = 1; x <= 5; x++) {
+                    set(level, placed, new BlockPos(x, Y, FACADE_Z), pipe("copper_pipe", Direction.EAST));
+                }
+                barrel(level, new BlockPos(6, Y, FACADE_Z));
+            }
+            for (int x = 0; x <= 6; x++) {
+                set(level, placed, new BlockPos(x, Y, TUBE_Z), block("aperturetubes:vacuum_tube").defaultBlockState());
+            }
+            // let everything join its neighbours the way it would when placed by hand
+            for (BlockPos pos : placed) {
+                BlockState state = level.getBlockState(pos);
+                BlockState joined = Block.updateFromNeighbourShapes(state, level, pos);
+                if (joined != state) level.setBlockAndUpdate(pos, joined);
+            }
+            if (ModList.get().isLoaded(SCP)) {
+                configureFilter(level, FILTER, Direction.EAST, true, Items.DIAMOND, Items.EMERALD);
+                configureFilter(level, FILTER, Direction.NORTH, false, Items.DIAMOND, Items.EMERALD);
+                facades(level, FACADE_Z);
+            }
+            facades(level, TUBE_Z);
+        }
+
+        private static void facades(ServerLevel level, int z) {
+            BlockState bricks = Blocks.STONE_BRICKS.defaultBlockState();
+            BlockState glass = Blocks.GLASS.defaultBlockState();
+            BlockState planks = Blocks.OAK_PLANKS.defaultBlockState();
+            // x=1: one side, x=2: front and top, x=3: glass, x=4: boxed in, x=5: grass on top of a log
+            PipeFacadesApi.setFacade(level, new BlockPos(1, Y, z), Direction.SOUTH, bricks);
+            PipeFacadesApi.setFacade(level, new BlockPos(2, Y, z), Direction.SOUTH, bricks);
+            PipeFacadesApi.setFacade(level, new BlockPos(2, Y, z), Direction.UP, bricks);
+            PipeFacadesApi.setFacade(level, new BlockPos(3, Y, z), Direction.SOUTH, glass);
+            PipeFacadesApi.setFacade(level, new BlockPos(3, Y, z), Direction.UP, glass);
+            for (Direction side : Direction.values()) {
+                PipeFacadesApi.setFacade(level, new BlockPos(4, Y, z), side, planks);
+            }
+            PipeFacadesApi.setFacade(level, new BlockPos(5, Y, z), Direction.UP, Blocks.GRASS_BLOCK.defaultBlockState());
+            PipeFacadesApi.setFacade(level, new BlockPos(5, Y, z), Direction.SOUTH, Blocks.OAK_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
+        }
+
+        private static Block block(String id) {
+            return FacadeGameTests.block(id);
+        }
+
+        private static BlockState pipe(String name, Direction facing) {
+            return block(SCP + ":" + name).defaultBlockState().setValue(BlockStateProperties.FACING, facing);
+        }
+
+        private static void set(ServerLevel level, List<BlockPos> placed, BlockPos pos, BlockState state) {
+            level.setBlockAndUpdate(pos, state);
+            placed.add(pos);
+        }
+
+        private static void barrel(ServerLevel level, BlockPos pos, ItemStack... contents) {
+            level.setBlockAndUpdate(pos, Blocks.BARREL.defaultBlockState());
+            Container container = (Container) level.getBlockEntity(pos);
+            for (int i = 0; i < contents.length; i++) {
+                container.setItem(i, contents[i]);
+            }
+        }
+
+        private static void configureFilter(ServerLevel level, BlockPos pos, Direction side, boolean onlyThese, Item... samples) {
+            BlockEntity filter = level.getBlockEntity(pos);
+            CompoundTag tag = filter.saveWithoutMetadata();
+            ListTag sides = tag.getList("sideFilters", 10);
+            CompoundTag sideTag = new CompoundTag();
+            sideTag.putByte("Side", (byte) side.get3DDataValue());
+            sideTag.putBoolean("Whitelist", onlyThese);
+            ListTag items = new ListTag();
+            for (int i = 0; i < samples.length; i++) {
+                CompoundTag item = new ItemStack(samples[i]).save(new CompoundTag());
+                item.putByte("Slot", (byte) i);
+                items.add(item);
+            }
+            sideTag.put("Items", items);
+            sides.add(sideTag);
+            tag.put("sideFilters", sides);
+            filter.load(tag);
+            filter.setChanged();
+        }
+    }
+
+    @Mod.EventBusSubscriber(modid = PipeFacades.MODID, value = Dist.CLIENT)
+    public static final class Client {
+        private static boolean worldRequested;
+        private static int ticksInWorld;
+
+        private Client() {
+        }
+
+        @SubscribeEvent
+        public static void onClientTick(TickEvent.ClientTickEvent event) {
+            if (!ENABLED || event.phase != TickEvent.Phase.END) return;
+            Minecraft minecraft = Minecraft.getInstance();
+            if (minecraft.level == null || minecraft.player == null) {
+                if (!worldRequested && minecraft.screen instanceof TitleScreen) {
+                    worldRequested = true;
+                    createWorld(minecraft);
+                }
+                return;
+            }
+            ticksInWorld++;
+            boolean copper = ModList.get().isLoaded(SCP);
+            switch (ticksInWorld) {
+                case 100 -> look(minecraft, 3.5, Y + 2.5, 14.5, 180, 22);
+                case 160 -> shot(minecraft, "1_overview");
+                case 170 -> look(minecraft, 3.0, Y + 0.2, COPPER_Z + 3.3, 180, 12);
+                case 230 -> shot(minecraft, copper ? "2_copper_fittings_and_filter" : "2_no_copper_pipes");
+                case 240 -> look(minecraft, 3.5, Y + 0.6, FACADE_Z + 3.3, 180, 20);
+                case 300 -> shot(minecraft, "3_facades_on_copper_pipes");
+                case 310 -> look(minecraft, 3.5, Y + 0.6, TUBE_Z + 3.3, 180, 20);
+                case 370 -> shot(minecraft, "4_facades_on_vacuum_tubes");
+                case 380 -> look(minecraft, 6.5, Y + 1.8, FACADE_Z - 2.2, 55, 30);
+                case 440 -> shot(minecraft, "5_facades_from_behind");
+                case 450 -> {
+                    if (copper) look(minecraft, 6.5, Y, COPPER_Z + 2.5, 135, 10);
+                }
+                case 500 -> {
+                    if (copper) {
+                        // click the flange on the east side of the filter, with an empty hand
+                        Vec3 flange = new Vec3(FILTER.getX() + 0.95, FILTER.getY() + 0.5, FILTER.getZ() + 0.82);
+                        minecraft.gameMode.useItemOn(minecraft.player, InteractionHand.MAIN_HAND, new BlockHitResult(flange, Direction.SOUTH, FILTER, false));
+                    }
+                }
+                case 540 -> {
+                    if (copper) shot(minecraft, "6_filter_screen");
+                }
+                case 550 -> {
+                    minecraft.player.closeContainer();
+                    minecraft.options.hideGui = false;
+                    minecraft.player.getInventory().selected = 0;
+                }
+                case 580 -> shot(minecraft, "7_facade_items");
+                case 600 -> minecraft.stop();
+                default -> {
+                }
+            }
+        }
+
+        private static void createWorld(Minecraft minecraft) {
+            try {
+                if (minecraft.getLevelSource().levelExists(WORLD)) {
+                    try (var access = minecraft.getLevelSource().createAccess(WORLD)) {
+                        access.deleteLevel();
+                    }
+                }
+            } catch (Exception e) {
+                LOGGER.error("Could not delete the old showcase world", e);
+            }
+            LevelSettings settings = new LevelSettings(WORLD, GameType.CREATIVE, false, Difficulty.PEACEFUL, true, new GameRules(), WorldDataConfiguration.DEFAULT);
+            minecraft.createWorldOpenFlows().createFreshLevel(WORLD, settings, new WorldOptions(1L, false, false),
+                    registries -> registries.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions());
+        }
+
+        private static void look(Minecraft minecraft, double x, double y, double z, float yaw, float pitch) {
+            minecraft.options.hideGui = true;
+            minecraft.player.getAbilities().flying = true;
+            minecraft.player.connection.sendCommand("tp @s " + x + " " + y + " " + z + " " + yaw + " " + pitch);
+        }
+
+        private static void shot(Minecraft minecraft, String name) {
+            Screenshot.grab(minecraft.gameDirectory, name + ".png", minecraft.getMainRenderTarget(), message -> LOGGER.info("Screenshot {}", name));
+        }
+    }
+}

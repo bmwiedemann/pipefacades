@@ -1,0 +1,7 @@
+{
+  "itemGroup.pipefacades": "Pipe Facades",
+  "item.pipefacades.facade": "Facade",
+  "item.pipefacades.facade.of": "%s Facade",
+  "item.pipefacades.facade.tooltip.use": "Right-click a side of a pipe to cover it.",
+  "item.pipefacades.facade.tooltip.remove": "Hit a facade to take it off again."
+}

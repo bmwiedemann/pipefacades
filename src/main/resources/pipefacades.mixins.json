@@ -1,0 +1,17 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.pipefacades.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "pipefacades.refmap.json",
+  "mixins": [
+    "BlockStateBaseMixin",
+    "LevelMixin"
+  ],
+  "client": [
+    "client.BlockModelShaperMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

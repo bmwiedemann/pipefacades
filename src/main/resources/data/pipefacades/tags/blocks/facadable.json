@@ -1,0 +1,789 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#simple_copper_pipes:copper_pipes",
+      "required": false
+    },
+    {
+      "id": "#simple_copper_pipes:copper_fittings",
+      "required": false
+    },
+    {
+      "id": "aperturetubes:vacuum_tube",
+      "required": false
+    },
+    {
+      "id": "aperturetubes:vacuum_junction",
+      "required": false
+    },
+    {
+      "id": "aperturetubes:vacuum_extractor",
+      "required": false
+    },
+    {
+      "id": "aperturetubes:vacuum_storage",
+      "required": false
+    },
+    {
+      "id": "aperturetubes:vacuum_requester",
+      "required": false
+    },
+    {
+      "id": "aperturetubes:vacuum_puller",
+      "required": false
+    },
+    {
+      "id": "pipez:item_pipe",
+      "required": false
+    },
+    {
+      "id": "pipez:fluid_pipe",
+      "required": false
+    },
+    {
+      "id": "pipez:energy_pipe",
+      "required": false
+    },
+    {
+      "id": "pipez:gas_pipe",
+      "required": false
+    },
+    {
+      "id": "pipez:universal_pipe",
+      "required": false
+    },
+    {
+      "id": "mekanism:basic_universal_cable",
+      "required": false
+    },
+    {
+      "id": "mekanism:advanced_universal_cable",
+      "required": false
+    },
+    {
+      "id": "mekanism:elite_universal_cable",
+      "required": false
+    },
+    {
+      "id": "mekanism:ultimate_universal_cable",
+      "required": false
+    },
+    {
+      "id": "mekanism:basic_mechanical_pipe",
+      "required": false
+    },
+    {
+      "id": "mekanism:advanced_mechanical_pipe",
+      "required": false
+    },
+    {
+      "id": "mekanism:elite_mechanical_pipe",
+      "required": false
+    },
+    {
+      "id": "mekanism:ultimate_mechanical_pipe",
+      "required": false
+    },
+    {
+      "id": "mekanism:basic_pressurized_tube",
+      "required": false
+    },
+    {
+      "id": "mekanism:advanced_pressurized_tube",
+      "required": false
+    },
+    {
+      "id": "mekanism:elite_pressurized_tube",
+      "required": false
+    },
+    {
+      "id": "mekanism:ultimate_pressurized_tube",
+      "required": false
+    },
+    {
+      "id": "mekanism:basic_thermodynamic_conductor",
+      "required": false
+    },
+    {
+      "id": "mekanism:advanced_thermodynamic_conductor",
+      "required": false
+    },
+    {
+      "id": "mekanism:elite_thermodynamic_conductor",
+      "required": false
+    },
+    {
+      "id": "mekanism:ultimate_thermodynamic_conductor",
+      "required": false
+    },
+    {
+      "id": "mekanism:basic_logistical_transporter",
+      "required": false
+    },
+    {
+      "id": "mekanism:advanced_logistical_transporter",
+      "required": false
+    },
+    {
+      "id": "mekanism:elite_logistical_transporter",
+      "required": false
+    },
+    {
+      "id": "mekanism:ultimate_logistical_transporter",
+      "required": false
+    },
+    {
+      "id": "mekanism:restrictive_transporter",
+      "required": false
+    },
+    {
+      "id": "mekanism:diversion_transporter",
+      "required": false
+    },
+    {
+      "id": "mekanism_extras:absolute_universal_cable",
+      "required": false
+    },
+    {
+      "id": "mekanism_extras:supreme_universal_cable",
+      "required": false
+    },
+    {
+      "id": "mekanism_extras:cosmic_universal_cable",
+      "required": false
+    },
+    {
+      "id": "mekanism_extras:infinite_universal_cable",
+      "required": false
+    },
+    {
+      "id": "mekanism_extras:absolute_mechanical_pipe",
+      "required": false
+    },
+    {
+      "id": "mekanism_extras:supreme_mechanical_pipe",
+      "required": false
+    },
+    {
+      "id": "mekanism_extras:cosmic_mechanical_pipe",
+      "required": false
+    },
+    {
+      "id": "mekanism_extras:infinite_mechanical_pipe",
+      "required": false
+    },
+    {
+      "id": "mekanism_extras:absolute_pressurized_tube",
+      "required": false
+    },
+    {
+      "id": "mekanism_extras:supreme_pressurized_tube",
+      "required": false
+    },
+    {
+      "id": "mekanism_extras:cosmic_pressurized_tube",
+      "required": false
+    },
+    {
+      "id": "mekanism_extras:infinite_pressurized_tube",
+      "required": false
+    },
+    {
+      "id": "mekanism_extras:absolute_thermodynamic_conductor",
+      "required": false
+    },
+    {
+      "id": "mekanism_extras:supreme_thermodynamic_conductor",
+      "required": false
+    },
+    {
+      "id": "mekanism_extras:cosmic_thermodynamic_conductor",
+      "required": false
+    },
+    {
+      "id": "mekanism_extras:infinite_thermodynamic_conductor",
+      "required": false
+    },
+    {
+      "id": "mekanism_extras:absolute_logistical_transporter",
+      "required": false
+    },
+    {
+      "id": "mekanism_extras:supreme_logistical_transporter",
+      "required": false
+    },
+    {
+      "id": "mekanism_extras:cosmic_logistical_transporter",
+      "required": false
+    },
+    {
+      "id": "mekanism_extras:infinite_logistical_transporter",
+      "required": false
+    },
+    {
+      "id": "thermal:energy_duct",
+      "required": false
+    },
+    {
+      "id": "thermal:fluid_duct",
+      "required": false
+    },
+    {
+      "id": "thermal:fluid_duct_windowed",
+      "required": false
+    },
+    {
+      "id": "prettypipes:pipe",
+      "required": false
+    },
+    {
+      "id": "ppfluids:fluid_pipe",
+      "required": false
+    },
+    {
+      "id": "powah:energy_cable_starter",
+      "required": false
+    },
+    {
+      "id": "powah:energy_cable_basic",
+      "required": false
+    },
+    {
+      "id": "powah:energy_cable_hardened",
+      "required": false
+    },
+    {
+      "id": "powah:energy_cable_blazing",
+      "required": false
+    },
+    {
+      "id": "powah:energy_cable_niotic",
+      "required": false
+    },
+    {
+      "id": "powah:energy_cable_spirited",
+      "required": false
+    },
+    {
+      "id": "powah:energy_cable_nitro",
+      "required": false
+    },
+    {
+      "id": "computercraft:cable",
+      "required": false
+    },
+    {
+      "id": "embers:fluid_pipe",
+      "required": false
+    },
+    {
+      "id": "embers:item_pipe",
+      "required": false
+    },
+    {
+      "id": "embers:fluid_extractor",
+      "required": false
+    },
+    {
+      "id": "embers:item_extractor",
+      "required": false
+    },
+    {
+      "id": "energizedpower:tin_cable",
+      "required": false
+    },
+    {
+      "id": "energizedpower:copper_cable",
+      "required": false
+    },
+    {
+      "id": "energizedpower:gold_cable",
+      "required": false
+    },
+    {
+      "id": "energizedpower:energized_copper_cable",
+      "required": false
+    },
+    {
+      "id": "energizedpower:energized_gold_cable",
+      "required": false
+    },
+    {
+      "id": "energizedpower:energized_crystal_matrix_cable",
+      "required": false
+    },
+    {
+      "id": "energizedpower:fluid_pipe",
+      "required": false
+    },
+    {
+      "id": "energizedpower:golden_fluid_pipe",
+      "required": false
+    },
+    {
+      "id": "tubesreloaded:black_tube",
+      "required": false
+    },
+    {
+      "id": "tubesreloaded:blue_tube",
+      "required": false
+    },
+    {
+      "id": "tubesreloaded:brown_tube",
+      "required": false
+    },
+    {
+      "id": "tubesreloaded:cyan_tube",
+      "required": false
+    },
+    {
+      "id": "tubesreloaded:gray_tube",
+      "required": false
+    },
+    {
+      "id": "tubesreloaded:green_tube",
+      "required": false
+    },
+    {
+      "id": "tubesreloaded:light_blue_tube",
+      "required": false
+    },
+    {
+      "id": "tubesreloaded:light_gray_tube",
+      "required": false
+    },
+    {
+      "id": "tubesreloaded:lime_tube",
+      "required": false
+    },
+    {
+      "id": "tubesreloaded:magenta_tube",
+      "required": false
+    },
+    {
+      "id": "tubesreloaded:orange_tube",
+      "required": false
+    },
+    {
+      "id": "tubesreloaded:pink_tube",
+      "required": false
+    },
+    {
+      "id": "tubesreloaded:purple_tube",
+      "required": false
+    },
+    {
+      "id": "tubesreloaded:red_tube",
+      "required": false
+    },
+    {
+      "id": "tubesreloaded:redstone_tube",
+      "required": false
+    },
+    {
+      "id": "tubesreloaded:tube",
+      "required": false
+    },
+    {
+      "id": "tubesreloaded:white_tube",
+      "required": false
+    },
+    {
+      "id": "tubesreloaded:yellow_tube",
+      "required": false
+    },
+    {
+      "id": "classicpipes:acacia_fluid_pipe",
+      "required": false
+    },
+    {
+      "id": "classicpipes:acacia_pipe",
+      "required": false
+    },
+    {
+      "id": "classicpipes:advanced_copper_fluid_pipe",
+      "required": false
+    },
+    {
+      "id": "classicpipes:advanced_copper_pipe",
+      "required": false
+    },
+    {
+      "id": "classicpipes:bamboo_fluid_pipe",
+      "required": false
+    },
+    {
+      "id": "classicpipes:bamboo_pipe",
+      "required": false
+    },
+    {
+      "id": "classicpipes:birch_fluid_pipe",
+      "required": false
+    },
+    {
+      "id": "classicpipes:birch_pipe",
+      "required": false
+    },
+    {
+      "id": "classicpipes:bone_pipe",
+      "required": false
+    },
+    {
+      "id": "classicpipes:brick_fluid_pipe",
+      "required": false
+    },
+    {
+      "id": "classicpipes:brick_pipe",
+      "required": false
+    },
+    {
+      "id": "classicpipes:cherry_fluid_pipe",
+      "required": false
+    },
+    {
+      "id": "classicpipes:cherry_pipe",
+      "required": false
+    },
+    {
+      "id": "classicpipes:copper_fluid_pipe",
+      "required": false
+    },
+    {
+      "id": "classicpipes:copper_pipe",
+      "required": false
+    },
+    {
+      "id": "classicpipes:crimson_fluid_pipe",
+      "required": false
+    },
+    {
+      "id": "classicpipes:crimson_pipe",
+      "required": false
+    },
+    {
+      "id": "classicpipes:dark_oak_fluid_pipe",
+      "required": false
+    },
+    {
+      "id": "classicpipes:dark_oak_pipe",
+      "required": false
+    },
+    {
+      "id": "classicpipes:diamond_fluid_pipe",
+      "required": false
+    },
+    {
+      "id": "classicpipes:diamond_pipe",
+      "required": false
+    },
+    {
+      "id": "classicpipes:flint_pipe",
+      "required": false
+    },
+    {
+      "id": "classicpipes:golden_pipe",
+      "required": false
+    },
+    {
+      "id": "classicpipes:inverted_advanced_copper_fluid_pipe",
+      "required": false
+    },
+    {
+      "id": "classicpipes:inverted_advanced_copper_pipe",
+      "required": false
+    },
+    {
+      "id": "classicpipes:inverted_copper_fluid_pipe",
+      "required": false
+    },
+    {
+      "id": "classicpipes:inverted_copper_pipe",
+      "required": false
+    },
+    {
+      "id": "classicpipes:iron_fluid_pipe",
+      "required": false
+    },
+    {
+      "id": "classicpipes:iron_pipe",
+      "required": false
+    },
+    {
+      "id": "classicpipes:jungle_fluid_pipe",
+      "required": false
+    },
+    {
+      "id": "classicpipes:jungle_pipe",
+      "required": false
+    },
+    {
+      "id": "classicpipes:lapis_fluid_pipe",
+      "required": false
+    },
+    {
+      "id": "classicpipes:lapis_pipe",
+      "required": false
+    },
+    {
+      "id": "classicpipes:mangrove_fluid_pipe",
+      "required": false
+    },
+    {
+      "id": "classicpipes:mangrove_pipe",
+      "required": false
+    },
+    {
+      "id": "classicpipes:matching_pipe",
+      "required": false
+    },
+    {
+      "id": "classicpipes:nether_brick_fluid_pipe",
+      "required": false
+    },
+    {
+      "id": "classicpipes:nether_brick_pipe",
+      "required": false
+    },
+    {
+      "id": "classicpipes:oak_fluid_pipe",
+      "required": false
+    },
+    {
+      "id": "classicpipes:oak_pipe",
+      "required": false
+    },
+    {
+      "id": "classicpipes:obsidian_fluid_pipe",
+      "required": false
+    },
+    {
+      "id": "classicpipes:obsidian_pipe",
+      "required": false
+    },
+    {
+      "id": "classicpipes:provider_pipe",
+      "required": false
+    },
+    {
+      "id": "classicpipes:recipe_pipe",
+      "required": false
+    },
+    {
+      "id": "classicpipes:request_pipe",
+      "required": false
+    },
+    {
+      "id": "classicpipes:routing_pipe",
+      "required": false
+    },
+    {
+      "id": "classicpipes:spruce_fluid_pipe",
+      "required": false
+    },
+    {
+      "id": "classicpipes:spruce_pipe",
+      "required": false
+    },
+    {
+      "id": "classicpipes:stocking_pipe",
+      "required": false
+    },
+    {
+      "id": "classicpipes:storage_pipe",
+      "required": false
+    },
+    {
+      "id": "classicpipes:warped_fluid_pipe",
+      "required": false
+    },
+    {
+      "id": "classicpipes:warped_pipe",
+      "required": false
+    },
+    {
+      "id": "fastpipes:advanced_energy_pipe",
+      "required": false
+    },
+    {
+      "id": "fastpipes:advanced_fluid_pipe",
+      "required": false
+    },
+    {
+      "id": "fastpipes:advanced_item_pipe",
+      "required": false
+    },
+    {
+      "id": "fastpipes:basic_energy_pipe",
+      "required": false
+    },
+    {
+      "id": "fastpipes:basic_fluid_pipe",
+      "required": false
+    },
+    {
+      "id": "fastpipes:basic_item_pipe",
+      "required": false
+    },
+    {
+      "id": "fastpipes:elite_energy_pipe",
+      "required": false
+    },
+    {
+      "id": "fastpipes:elite_fluid_pipe",
+      "required": false
+    },
+    {
+      "id": "fastpipes:improved_energy_pipe",
+      "required": false
+    },
+    {
+      "id": "fastpipes:improved_fluid_pipe",
+      "required": false
+    },
+    {
+      "id": "fastpipes:improved_item_pipe",
+      "required": false
+    },
+    {
+      "id": "fastpipes:ultimate_energy_pipe",
+      "required": false
+    },
+    {
+      "id": "fastpipes:ultimate_fluid_pipe",
+      "required": false
+    },
+    {
+      "id": "refinedpipes:advanced_energy_pipe",
+      "required": false
+    },
+    {
+      "id": "refinedpipes:advanced_fluid_pipe",
+      "required": false
+    },
+    {
+      "id": "refinedpipes:advanced_item_pipe",
+      "required": false
+    },
+    {
+      "id": "refinedpipes:basic_energy_pipe",
+      "required": false
+    },
+    {
+      "id": "refinedpipes:basic_fluid_pipe",
+      "required": false
+    },
+    {
+      "id": "refinedpipes:basic_item_pipe",
+      "required": false
+    },
+    {
+      "id": "refinedpipes:elite_energy_pipe",
+      "required": false
+    },
+    {
+      "id": "refinedpipes:elite_fluid_pipe",
+      "required": false
+    },
+    {
+      "id": "refinedpipes:improved_energy_pipe",
+      "required": false
+    },
+    {
+      "id": "refinedpipes:improved_fluid_pipe",
+      "required": false
+    },
+    {
+      "id": "refinedpipes:improved_item_pipe",
+      "required": false
+    },
+    {
+      "id": "refinedpipes:ultimate_energy_pipe",
+      "required": false
+    },
+    {
+      "id": "refinedpipes:ultimate_fluid_pipe",
+      "required": false
+    },
+    {
+      "id": "unflavoured_pipes:copper_pipe",
+      "required": false
+    },
+    {
+      "id": "betterpipes:pipe",
+      "required": false
+    },
+    {
+      "id": "quark:pipe",
+      "required": false
+    },
+    {
+      "id": "industrialforegoingsouls:soul_network_pipe",
+      "required": false
+    },
+    {
+      "id": "ad_astra:steel_cable",
+      "required": false
+    },
+    {
+      "id": "ad_astra:desh_cable",
+      "required": false
+    },
+    {
+      "id": "ad_astra:desh_fluid_pipe",
+      "required": false
+    },
+    {
+      "id": "ad_astra:ostrum_fluid_pipe",
+      "required": false
+    },
+    {
+      "id": "create:fluid_pipe",
+      "required": false
+    },
+    {
+      "id": "create:glass_fluid_pipe",
+      "required": false
+    },
+    {
+      "id": "tfmg:steel_pipe",
+      "required": false
+    },
+    {
+      "id": "tfmg:aluminum_pipe",
+      "required": false
+    },
+    {
+      "id": "tfmg:brass_pipe",
+      "required": false
+    },
+    {
+      "id": "tfmg:cast_iron_pipe",
+      "required": false
+    },
+    {
+      "id": "tfmg:plastic_pipe",
+      "required": false
+    },
+    {
+      "id": "tfmg:glass_steel_pipe",
+      "required": false
+    },
+    {
+      "id": "tfmg:glass_aluminum_pipe",
+      "required": false
+    },
+    {
+      "id": "tfmg:glass_brass_pipe",
+      "required": false
+    },
+    {
+      "id": "tfmg:glass_cast_iron_pipe",
+      "required": false
+    },
+    {
+      "id": "tfmg:glass_plastic_pipe",
+      "required": false
+    }
+  ]
+}
