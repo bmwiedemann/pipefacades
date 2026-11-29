@@ -784,6 +784,46 @@
     {
       "id": "tfmg:glass_plastic_pipe",
       "required": false
+    },
+    {
+      "id": "simple_iron_pipes:iron_pipe",
+      "required": false
+    },
+    {
+      "id": "simple_iron_pipes:iron_fitting",
+      "required": false
+    },
+    {
+      "id": "tobis_item_tubes:item_tube",
+      "required": false
+    },
+    {
+      "id": "tobis_item_tubes:tube_intake",
+      "required": false
+    },
+    {
+      "id": "tobis_item_tubes:filtered_output",
+      "required": false
+    },
+    {
+      "id": "universalpipe:pipe",
+      "required": false
+    },
+    {
+      "id": "notlogisticspipes:pipe_light",
+      "required": false
+    },
+    {
+      "id": "notlogisticspipes:pipe_dark",
+      "required": false
+    },
+    {
+      "id": "#warp_pipes:warp_pipes",
+      "required": false
+    },
+    {
+      "id": "warp_pipes:clear_warp_pipe",
+      "required": false
     }
   ]
 }

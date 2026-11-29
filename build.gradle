@@ -15,6 +15,8 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 // -Pconnector adds Sinytra Connector + Forgified Fabric API to the dev runs, so that Fabric pipe mods
 // (Simple Copper Pipes) dropped into run/mods are loaded next to the Forge ones.
 def withConnector = project.hasProperty('connector')
+// -Pkotlin adds Kotlin for Forge to the dev runs, for pipe mods in libs/ that are written in Kotlin.
+def withKotlin = project.hasProperty('kotlin')
 
 minecraft {
     mappings channel: mapping_channel, version: mapping_version
@@ -56,6 +58,9 @@ repositories {
     if (withConnector) {
         maven { name = 'Sinytra'; url = 'https://maven.su5ed.dev/releases' }
     }
+    if (withKotlin) {
+        maven { name = 'Kotlin for Forge'; url = 'https://thedarkcolour.github.io/KotlinForForge/' }
+    }
 }
 
 dependencies {
@@ -67,6 +72,8 @@ dependencies {
         def m = (f.name =~ /^(.+)-([0-9][^-]*)\.jar$/)
         if (m.matches()) runtimeOnly fg.deobf("blank:${m.group(1)}:${m.group(2)}")
     }
+
+    if (withKotlin) runtimeOnly "thedarkcolour:kotlinforforge:${kotlinforforge_version}"
 
     if (withConnector) {
         minecraftLibrary fg.deobf("org.sinytra:Connector:${connector_version}")
@@ -123,6 +130,11 @@ if (withConnector) {
         manifest { attributes(["MixinConfigs": "${mod_id}.mixins.json"]) }
     }
     tasks.matching { it.name.startsWith('prepareRun') }.configureEach { dependsOn 'devJar' }
+} else {
+    // A dev jar left behind by a -Pconnector run would be loaded instead of the freshly compiled classes.
+    tasks.matching { it.name.startsWith('prepareRun') }.configureEach {
+        doFirst { project.delete(fileTree('run/mods').matching { include "${mod_id}-*-dev.jar" }) }
+    }
 }
 
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }

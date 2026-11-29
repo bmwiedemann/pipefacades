@@ -11,6 +11,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
@@ -39,6 +40,7 @@ import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.registries.ForgeRegistries;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -63,6 +65,11 @@ public final class Showcase {
     private static final int WALL_Z = 4;
     private static final int COPPER_WALL_X = 10;
     private static final int TUBE_WALL_X = 14;
+    // pipes of other mods, as far as they are loaded: three in a row each, the middle one with facades in front, behind and on top
+    private static final int OTHER_Z = -11;
+    private static final String[] OTHER_PIPES = {
+            "simple_iron_pipes:iron_pipe", "simple_iron_pipes:iron_fitting", "tobis_item_tubes:item_tube", "universalpipe:pipe",
+            "notlogisticspipes:pipe_light", "warp_pipes:green_warp_pipe", "warp_pipes:clear_warp_pipe"};
 
     private Showcase() {
     }
@@ -127,6 +134,20 @@ public final class Showcase {
             for (int x = 0; x <= 6; x++) {
                 set(level, placed, new BlockPos(x, Y, TUBE_Z), block("aperturetubes:vacuum_tube").defaultBlockState());
             }
+            List<BlockPos> others = new ArrayList<>();
+            for (int i = 0; i < OTHER_PIPES.length; i++) {
+                ResourceLocation id = new ResourceLocation(OTHER_PIPES[i]);
+                if (!ForgeRegistries.BLOCKS.containsKey(id)) continue;
+                BlockState state = ForgeRegistries.BLOCKS.getValue(id).defaultBlockState();
+                if (id.getNamespace().equals("simple_iron_pipes") && state.hasProperty(BlockStateProperties.FACING)) {
+                    state = state.setValue(BlockStateProperties.FACING, Direction.SOUTH);
+                }
+                LOGGER.info("{} takes facades: {}", id, PipeFacadesApi.isFacadable(state));
+                for (int dz = -1; dz <= 1; dz++) {
+                    set(level, placed, new BlockPos(i * 2, Y, OTHER_Z + dz), state);
+                }
+                others.add(new BlockPos(i * 2, Y, OTHER_Z));
+            }
             // let everything join its neighbours the way it would when placed by hand
             for (BlockPos pos : placed) {
                 BlockState state = level.getBlockState(pos);
@@ -141,6 +162,12 @@ public final class Showcase {
             }
             facades(level, TUBE_Z);
             passage(level, TUBE_WALL_X);
+            for (BlockPos pos : others) {
+                for (Direction side : new Direction[]{Direction.NORTH, Direction.SOUTH, Direction.UP}) {
+                    boolean set = PipeFacadesApi.setFacade(level, pos, side, Blocks.STONE_BRICKS.defaultBlockState());
+                    if (!set) LOGGER.warn("No facade on the {} side of {}", side, level.getBlockState(pos));
+                }
+            }
         }
 
         private static void wall(ServerLevel level, int x) {
@@ -279,7 +306,15 @@ public final class Showcase {
                 // into the tube, at the opening in the facade
                 case 870 -> look(minecraft, TUBE_WALL_X + 1.3, Y + 0.28, WALL_Z + 2.2, 146, 15);
                 case 930 -> shot(minecraft, "12_tube_opening");
-                case 950 -> minecraft.stop();
+                case 940 -> look(minecraft, 5.2, Y + 2.4, OTHER_Z + 4.6, 168, 28);
+                case 1000 -> shot(minecraft, "13_other_pipes_1");
+                case 1010 -> look(minecraft, 13.2, Y + 2.4, OTHER_Z + 4.6, 168, 28);
+                case 1070 -> shot(minecraft, "14_other_pipes_2");
+                case 1080 -> look(minecraft, 1.8, Y + 2.4, OTHER_Z - 4.6, 12, 28);
+                case 1140 -> shot(minecraft, "15_other_pipes_1_back");
+                case 1150 -> look(minecraft, 9.8, Y + 2.4, OTHER_Z - 4.6, 12, 28);
+                case 1210 -> shot(minecraft, "16_other_pipes_2_back");
+                case 1230 -> minecraft.stop();
                 default -> {
                 }
             }

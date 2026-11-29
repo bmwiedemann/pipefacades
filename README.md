@@ -23,16 +23,27 @@ Everything in the block tag `pipefacades:facadable`. Shipped entries (all option
 
 - Simple Copper Pipes: pipes, fittings and filters (through its own tags)
 - Aperture Tubes: tube, junction, extractor, storage, requester, puller
+- Simple Iron Pipes (pipe, fitting), TOBI's Item Tubes (tube, intake, filtered output), The Universal Pipe,
+  Not Logistics Pipes (light and dark pipe), Warp Pipes (all colours and the clear pipe)
 - Pipez, Mekanism and Mekanism Extras transmitters, Thermal Dynamics ducts, Pretty Pipes (+ fluids), Powah cables,
   CC: Tweaked cable, Embers pipes, Energized Power, Tubes Reloaded, Classic Pipes, Fast Pipes, Refined Pipes,
   Unflavoured Pipes, Better Fluid Pipes, Quark pipe, Industrial Foregoing Souls, Ad Astra cables and pipes,
   Create and Create: TFMG fluid pipes
 
-Only Simple Copper Pipes and Aperture Tubes have been tried in the game. For the others the block ids were read
-out of the mods' jars, nothing more.
+Simple Copper Pipes and Aperture Tubes have been tried in the game. The mods in the third line were loaded into the
+development runs once (game tests and screenshots, see below), in the versions Simple Iron Pipes 0.2.2,
+TOBI's Item Tubes 1.0.1, The Universal Pipe 1.0.0, Not Logistics Pipes 1.0.1 and Warp Pipes 2.2.3.
+For the rest the block ids were read out of the mods' jars, nothing more.
 
-Mods that bring their own facades or covers are left out on purpose (AE2, Refined Storage, Integrated Dynamics,
-XNet, Ender IO, GregTech, PneumaticCraft, Cyclic, Tom's Storage, ElementalCraft, Immersive Engineering, ...).
+A facade is a closed plate to walk on, also where it has an opening for the pipe. Across the run of a clear warp pipe
+it therefore stops whoever travels in the pipe.
+
+Left out on purpose:
+
+- mods that bring their own facades or covers (AE2, Refined Storage, Integrated Dynamics, XNet, Ender IO, GregTech,
+  PneumaticCraft, Cyclic, Tom's Storage, ElementalCraft, Immersive Engineering, ...)
+- Juni's Warp Pipes: the model of its pipes is larger than the block, so the plates would be hidden inside it
+- Curvy Pipes: its pipes are free curves, not blocks, so there is nothing a facade could be attached to
 
 ### Adding another pipe mod
 
@@ -67,7 +78,7 @@ For what a tag cannot express there is a small API, `com.pipefacades.api.PipeFac
 ## Building and testing
 
 ```
-JAVA_HOME=/usr/lib64/jvm/java-17-openjdk-17 ./gradlew build              # build/libs/pipefacades-1.0.1.jar
+JAVA_HOME=/usr/lib64/jvm/java-17-openjdk-17 ./gradlew build              # build/libs/pipefacades-1.0.2.jar
 JAVA_HOME=... ./gradlew runGameTestServer                                # game tests against Aperture Tubes (libs/)
 JAVA_HOME=... ./gradlew -Pconnector runGameTestServer                    # the same plus Simple Copper Pipes
 JAVA_HOME=... ./gradlew -Pconnector -Pshowcase runClient                 # builds a demo scene, writes run/screenshots, quits
@@ -75,4 +86,8 @@ JAVA_HOME=... ./gradlew -Pconnector -Pshowcase runClient                 # build
 
 `-Pconnector` adds Sinytra Connector and Forgified Fabric API to the run, so that the Fabric jar of Simple Copper Pipes
 in `run/mods` is loaded (use its `-forge-connector` jar: the one with FrozenLib inside does not start on Forge).
-Jars in `libs/` named `<name>-<version>.jar` are loaded into every development run.
+Jars in `libs/` named `<name>-<version>.jar` are loaded into every development run. That is how the other pipe mods
+are tested: copy their jars there (and rename them to that pattern), and the game tests in `OtherPipesGameTests` and the
+last screenshots of the demo scene cover them; without the jars those tests only say that they were skipped.
+`-Pkotlin` adds Kotlin for Forge, which Not Logistics Pipes needs (together with Architectury in `libs/`); that mod only
+starts on a client, so leave it out for `runGameTestServer`.
