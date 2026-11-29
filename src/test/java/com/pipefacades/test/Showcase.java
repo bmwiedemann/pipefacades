@@ -59,6 +59,10 @@ public final class Showcase {
     private static final int FACADE_Z = 4;
     private static final int TUBE_Z = 0;
     private static final BlockPos FILTER = new BlockPos(4, Y, COPPER_Z);
+    // two walls with a pipe going through each: the pipe block inside the wall carries a facade on both ends
+    private static final int WALL_Z = 4;
+    private static final int COPPER_WALL_X = 10;
+    private static final int TUBE_WALL_X = 14;
 
     private Showcase() {
     }
@@ -109,6 +113,16 @@ public final class Showcase {
                     set(level, placed, new BlockPos(x, Y, FACADE_Z), pipe("copper_pipe", Direction.EAST));
                 }
                 barrel(level, new BlockPos(6, Y, FACADE_Z));
+
+                wall(level, COPPER_WALL_X);
+                barrel(level, new BlockPos(COPPER_WALL_X, Y + 1, WALL_Z - 3), new ItemStack(Items.DIAMOND, 64));
+                for (int z = WALL_Z - 2; z <= WALL_Z + 2; z++) {
+                    set(level, placed, new BlockPos(COPPER_WALL_X, Y + 1, z), pipe("copper_pipe", Direction.SOUTH));
+                }
+            }
+            wall(level, TUBE_WALL_X);
+            for (int z = WALL_Z - 2; z <= WALL_Z + 2; z++) {
+                set(level, placed, new BlockPos(TUBE_WALL_X, Y + 1, z), block("aperturetubes:vacuum_tube").defaultBlockState());
             }
             for (int x = 0; x <= 6; x++) {
                 set(level, placed, new BlockPos(x, Y, TUBE_Z), block("aperturetubes:vacuum_tube").defaultBlockState());
@@ -123,8 +137,25 @@ public final class Showcase {
                 configureFilter(level, FILTER, Direction.EAST, true, Items.DIAMOND, Items.EMERALD);
                 configureFilter(level, FILTER, Direction.NORTH, false, Items.DIAMOND, Items.EMERALD);
                 facades(level, FACADE_Z);
+                passage(level, COPPER_WALL_X);
             }
             facades(level, TUBE_Z);
+            passage(level, TUBE_WALL_X);
+        }
+
+        private static void wall(ServerLevel level, int x) {
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dy = 0; dy <= 2; dy++) {
+                    level.setBlockAndUpdate(new BlockPos(x + dx, Y + dy, WALL_Z), Blocks.STONE_BRICKS.defaultBlockState());
+                }
+            }
+            level.setBlockAndUpdate(new BlockPos(x, Y + 1, WALL_Z), Blocks.AIR.defaultBlockState());
+        }
+
+        private static void passage(ServerLevel level, int x) {
+            BlockPos inWall = new BlockPos(x, Y + 1, WALL_Z);
+            PipeFacadesApi.setFacade(level, inWall, Direction.NORTH, Blocks.STONE_BRICKS.defaultBlockState());
+            PipeFacadesApi.setFacade(level, inWall, Direction.SOUTH, Blocks.STONE_BRICKS.defaultBlockState());
         }
 
         private static void facades(ServerLevel level, int z) {
@@ -237,7 +268,18 @@ public final class Showcase {
                     minecraft.player.getInventory().selected = 0;
                 }
                 case 580 -> shot(minecraft, "7_facade_items");
-                case 600 -> minecraft.stop();
+                case 590 -> look(minecraft, 12.5, Y + 1.2, WALL_Z + 5.5, 180, 8);
+                case 650 -> shot(minecraft, "8_wall_passages_front");
+                case 660 -> look(minecraft, COPPER_WALL_X + 1.5, Y + 0.6, WALL_Z + 2.4, 140, 12);
+                case 720 -> shot(minecraft, copper ? "9_copper_passage" : "9_no_copper_pipes");
+                case 730 -> look(minecraft, TUBE_WALL_X + 1.5, Y + 0.6, WALL_Z + 2.4, 140, 12);
+                case 790 -> shot(minecraft, "10_tube_passage");
+                case 800 -> look(minecraft, 12.5, Y + 1.2, WALL_Z - 4.5, 0, 8);
+                case 860 -> shot(minecraft, "11_wall_passages_back");
+                // into the tube, at the opening in the facade
+                case 870 -> look(minecraft, TUBE_WALL_X + 1.3, Y + 0.28, WALL_Z + 2.2, 146, 15);
+                case 930 -> shot(minecraft, "12_tube_opening");
+                case 950 -> minecraft.stop();
                 default -> {
                 }
             }

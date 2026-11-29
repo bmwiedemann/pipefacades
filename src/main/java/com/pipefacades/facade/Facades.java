@@ -94,6 +94,7 @@ public final class Facades {
                 changed = true;
             }
         }
+        Passages.clear();
         return changed;
     }
 

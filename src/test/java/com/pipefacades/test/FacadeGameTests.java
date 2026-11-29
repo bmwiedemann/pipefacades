@@ -62,6 +62,28 @@ public class FacadeGameTests {
         return helper.getBlockState(PIPE);
     }
 
+    /**
+     * The opening a facade on that side of the block would get, or null for a closed plate.
+     */
+    static AABB opening(GameTestHelper helper, BlockPos pos, Direction side) {
+        BlockState state = helper.getBlockState(pos);
+        return Facades.compat(state).passage(helper.getLevel(), helper.absolutePos(pos), state, side);
+    }
+
+    /**
+     * Checks that an opening is a square around the middle of the side, {@code pixels} wide.
+     */
+    static void assertOpening(GameTestHelper helper, AABB opening, Direction side, int pixels, String what) {
+        helper.assertTrue(opening != null, what + " should leave an opening in the facade");
+        double min = (16 - pixels) / 32.0;
+        double max = (16 + pixels) / 32.0;
+        for (Direction.Axis axis : Direction.Axis.values()) {
+            if (axis == side.getAxis()) continue;
+            helper.assertTrue(Math.abs(opening.min(axis) - min) < 1.0E-6 && Math.abs(opening.max(axis) - max) < 1.0E-6,
+                    what + ": the opening should be " + pixels + " pixels wide, but is " + opening);
+        }
+    }
+
     private static List<ItemEntity> droppedFacades(GameTestHelper helper) {
         return helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(PIPE)).inflate(3),
                 entity -> entity.getItem().is(PipeFacades.FACADE.get()));
@@ -104,6 +126,31 @@ public class FacadeGameTests {
 
         helper.assertTrue(PipeFacadesApi.setFacade(level, pos, Direction.UP, null), "Removing should change something");
         helper.assertTrue(tube.getCollisionShape(level, pos).max(Direction.Axis.Y) < 0.9, "Without the facade the shape should be the tube's own again");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void facadeBetweenJoinedTubesGetsAnOpening(GameTestHelper helper) {
+        Block tube = block("aperturetubes:vacuum_tube");
+        BlockPos next = PIPE.east();
+        helper.setBlock(PIPE, tube);
+        for (Direction side : Direction.values()) {
+            helper.assertTrue(opening(helper, PIPE, side) == null, "A tube on its own should keep its facades closed, but " + side + " is open");
+        }
+        // the second tube joins the first, which then grows an arm towards it
+        BlockPos absolute = helper.absolutePos(next);
+        helper.getLevel().setBlockAndUpdate(absolute, Block.updateFromNeighbourShapes(tube.defaultBlockState(), helper.getLevel(), absolute));
+
+        assertOpening(helper, opening(helper, PIPE, Direction.EAST), Direction.EAST, 8, "A tube that joins the next one");
+        assertOpening(helper, opening(helper, next, Direction.WEST), Direction.WEST, 8, "The tube joined to");
+        helper.assertTrue(opening(helper, PIPE, Direction.WEST) == null, "The far end of the tube should stay closed");
+        helper.assertTrue(opening(helper, PIPE, Direction.UP) == null, "The top of the tube should stay closed");
+
+        // a facade in between changes neither the connection nor the outline of the plate
+        PipeFacadesApi.setFacade(helper.getLevel(), helper.absolutePos(PIPE), Direction.EAST, Blocks.STONE.defaultBlockState());
+        assertOpening(helper, opening(helper, PIPE, Direction.EAST), Direction.EAST, 8, "A tube with a facade towards the next one");
+        VoxelShape shape = helper.getBlockState(PIPE).getShape(helper.getLevel(), helper.absolutePos(PIPE));
+        helper.assertTrue(shape.min(Direction.Axis.Z) == 0.0 && shape.max(Direction.Axis.Z) == 1.0, "The plate should keep its full outline");
         helper.succeed();
     }
 

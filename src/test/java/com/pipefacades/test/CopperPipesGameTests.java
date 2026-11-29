@@ -119,6 +119,34 @@ public class CopperPipesGameTests {
     }
 
     @GameTest(template = "empty", timeoutTicks = 600)
+    public static void copperPipesPassThroughFacades(GameTestHelper helper) {
+        if (skip(helper, "copperPipesPassThroughFacades")) return;
+        barrel(helper, new BlockPos(1, 2, 1), new ItemStack(Items.DIAMOND, 4));
+        BlockPos[] line = {new BlockPos(2, 2, 1), new BlockPos(3, 2, 1), new BlockPos(4, 2, 1)};
+        for (BlockPos pos : line) {
+            helper.setBlock(pos, pipe(Direction.EAST));
+        }
+        // on its own; joined like a pipe placed by hand, the bare block state claims connections at both ends
+        BlockPos open = new BlockPos(4, 2, 3);
+        BlockPos absoluteOpen = helper.absolutePos(open);
+        helper.getLevel().setBlockAndUpdate(absoluteOpen, Block.updateFromNeighbourShapes(pipe(Direction.EAST), helper.getLevel(), absoluteOpen));
+        Container target = barrel(helper, new BlockPos(5, 2, 1));
+
+        // the pipe in the middle is the one inside the wall: a facade on both ends, pipes carrying on behind them
+        BlockPos inWall = helper.absolutePos(line[1]);
+        PipeFacadesApi.setFacade(helper.getLevel(), inWall, Direction.WEST, Blocks.STONE_BRICKS.defaultBlockState());
+        PipeFacadesApi.setFacade(helper.getLevel(), inWall, Direction.EAST, Blocks.STONE_BRICKS.defaultBlockState());
+        FacadeGameTests.assertOpening(helper, FacadeGameTests.opening(helper, line[1], Direction.EAST), Direction.EAST, 8, "A copper pipe that carries on to the east");
+        FacadeGameTests.assertOpening(helper, FacadeGameTests.opening(helper, line[1], Direction.WEST), Direction.WEST, 8, "A copper pipe that is fed from the west");
+        helper.assertTrue(FacadeGameTests.opening(helper, line[1], Direction.UP) == null, "The top of a copper pipe should stay closed");
+        // a pipe that ends in the open keeps its caps
+        helper.assertTrue(FacadeGameTests.opening(helper, open, Direction.EAST) == null, "The open front of a copper pipe should stay closed");
+        helper.assertTrue(FacadeGameTests.opening(helper, open, Direction.WEST) == null, "The open back of a copper pipe should stay closed");
+
+        helper.succeedWhen(() -> helper.assertTrue(target.countItem(Items.DIAMOND) == 4, "Diamonds that arrived: " + target.countItem(Items.DIAMOND)));
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 600)
     public static void copperPipesWorkBehindFacades(GameTestHelper helper) {
         if (skip(helper, "copperPipesWorkBehindFacades")) return;
         barrel(helper, new BlockPos(1, 2, 1), new ItemStack(Items.DIAMOND, 4));
