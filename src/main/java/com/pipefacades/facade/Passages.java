@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 package com.pipefacades.facade;
 
 import net.minecraft.core.BlockPos;

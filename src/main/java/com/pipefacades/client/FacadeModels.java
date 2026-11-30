@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 package com.pipefacades.client;
 
 import net.minecraft.client.resources.model.BakedModel;

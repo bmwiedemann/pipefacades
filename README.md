@@ -91,3 +91,8 @@ are tested: copy their jars there (and rename them to that pattern), and the gam
 last screenshots of the demo scene cover them; without the jars those tests only say that they were skipped.
 `-Pkotlin` adds Kotlin for Forge, which Not Logistics Pipes needs (together with Architectury in `libs/`); that mod only
 starts on a client, so leave it out for `runGameTestServer`.
+
+## License
+
+Pipe Facades is free software, licensed under the GNU General Public License, version 2 or (at your option) any later
+version. See `COPYING` for the full text.
